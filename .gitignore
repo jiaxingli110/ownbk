@@ -1,0 +1,9 @@
+node_modules/
+.npm-cache/
+dist/
+server.out.log
+server.err.log
+resume-extracted.txt
+script.js
+styles.css
+src/components/
