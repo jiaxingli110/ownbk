@@ -1,6 +1,16 @@
-import React, { useState } from "react";
+import React, { lazy, Suspense, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
+import BlurText from "./components/BlurText";
+import GlareHover from "./components/GlareHover";
+import DomeGallery from "./components/DomeGallery";
+import OpeningOverlay from "./components/OpeningOverlay";
+import ShinyText from "./components/ShinyText";
+import SplitText from "./components/SplitText";
+import TextDock from "./components/TextDock";
+import usePortfolioMotion from "./hooks/usePortfolioMotion";
 import "./index.css";
+
+const LightRays = lazy(() => import("./components/LightRays"));
 
 const profile = {
   name: "车佳兴",
@@ -125,37 +135,64 @@ const hobbyPhotos = Array.from(
 );
 
 function App() {
+  const appRef = useRef(null);
+  usePortfolioMotion(appRef);
+
   return (
-    <main>
+    <main ref={appRef}>
+      <Suspense fallback={null}>
+        <LightRays
+          className="global-light-rays"
+          raysOrigin="top-center"
+          raysColor="#d7ff78"
+          raysSpeed={0.28}
+          lightSpread={0.86}
+          rayLength={1.8}
+          followMouse
+          mouseInfluence={0.07}
+          noiseAmount={0.1}
+          distortion={0.035}
+        />
+      </Suspense>
+      <OpeningOverlay />
+      <Header />
       <Hero />
-      <Experience />
-      <Projects />
-      <Strengths />
-      <Hobbies />
-      <Contact />
+      <div className="portfolio-content">
+        <Experience />
+        <Projects />
+        <Strengths />
+        <Hobbies />
+        <Contact />
+      </div>
     </main>
   );
 }
 
 function Header() {
+  const items = [
+    { href: "#experience", label: "经历" },
+    { href: "#projects", label: "项目" },
+    { href: "#strengths", label: "优势" },
+    { href: "#hobbies", label: "爱好" },
+    { href: "#contact", label: "联系" },
+  ];
+
   return (
     <header className="site-header">
-      <nav aria-label="主导航">
-        <a href="#experience">经历</a>
-        <a href="#projects">项目</a>
-        <a href="#strengths">优势</a>
-        <a href="#hobbies">爱好</a>
-        <a href="#contact">联系</a>
-      </nav>
+      <TextDock items={items} ariaLabel="主导航" />
     </header>
   );
 }
 
 function Hero() {
+  const [heroTitleInteractive, setHeroTitleInteractive] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+
   return (
     <section id="home" className="hero-section">
       <div className="hero-frame">
-        <video className="hero-video" autoPlay muted loop playsInline preload="auto" aria-hidden="true">
+        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
           <source
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_170732_8a9ccda6-5cff-4628-b164-059c500a2b41.mp4"
             type="video/mp4"
@@ -164,17 +201,37 @@ function Hero() {
         </video>
         <div className="noise-overlay" aria-hidden="true" />
         <div className="hero-shade" aria-hidden="true" />
-        <Header />
         <div className="hero-content">
           <div className="hero-heading-wrap">
             <p className="mono-line">.NET ENGINEER / SYSTEM BUILDER</p>
-            <h1 aria-label={`${profile.name} ${profile.title}`}>
-              {profile.displayName.split("").map((letter, index) => (
-              <span className="word-pull" style={{ "--delay": `${index * 0.055}s` }} key={`${letter}-${index}`}>
-                {letter}
-              </span>
-              ))}
-            </h1>
+            {heroTitleInteractive ? (
+              <BlurText
+                text={profile.displayName}
+                animateBy="letters"
+                direction="bottom"
+                delay={90}
+                trigger="hover"
+                tag="h1"
+                className="hero-blur-title hero-split-title"
+                aria-label={`${profile.name} ${profile.title}`}
+              />
+            ) : (
+              <SplitText
+                tag="h1"
+                text={profile.displayName}
+                className="hero-split-title"
+                delay={58}
+                duration={1.25}
+                ease="expo.out"
+                from={{ opacity: 0, yPercent: 120, filter: "blur(14px)", scaleX: 0.72 }}
+                to={{ opacity: 1, yPercent: 0, filter: "blur(0px)", scaleX: 1 }}
+                startDelay={0.72}
+                triggerOnView={false}
+                maskOverflow={false}
+                onLetterAnimationComplete={() => setHeroTitleInteractive(true)}
+                aria-label={`${profile.name} ${profile.title}`}
+              />
+            )}
           </div>
           <div className="hero-side">
             <div className="hero-info-list">
@@ -191,25 +248,27 @@ function Hero() {
 
 function Experience() {
   return (
-    <section id="experience" className="section profile-section">
+    <section id="experience" className="section profile-section" data-motion-section>
       <SectionTitle index="01" title="个人经历" />
       <div className="profile-layout">
-        <div className="avatar-card">
+        <GlareHover className="avatar-card" data-motion-item>
           <div className="avatar-glow" />
           <div className="avatar">
-            <img src="/assets/avatar-jiaxing.jpg" alt={`${profile.name} 头像`} />
+            <img src="/assets/avatar-jiaxing.jpg" alt={`${profile.name} 头像`} loading="lazy" decoding="async" />
           </div>
           <p className="avatar-motto">
-            Keep Learning
-            <br />
-            Keep Thinking
-            <br />
-            Keep Doing
-            <br />
-            Never Never Never Give Up
+            <ShinyText
+              text={"Keep Learning\nKeep Thinking\nKeep Doing\nNever Never Never Give Up"}
+              speed={3.6}
+              delay={1.2}
+              color="rgba(181, 184, 174, 0.72)"
+              shineColor="#ffffff"
+              spread={115}
+              direction="left"
+            />
           </p>
-        </div>
-        <div className="profile-copy">
+        </GlareHover>
+        <GlareHover className="profile-copy" data-motion-item>
           <p className="profile-kicker">ABOUT ME</p>
           <h3>Hi, I am {profile.name}!</h3>
           <h2>{profile.summary}</h2>
@@ -244,9 +303,9 @@ function Experience() {
               ))}
             </div>
           </div>
-        </div>
+        </GlareHover>
       </div>
-      <div className="career-path">
+      <div className="career-path" data-motion-item>
         <div className="career-head">
           <span>CAREER PATH</span>
           <strong>工作经历</strong>
@@ -267,7 +326,7 @@ function Experience() {
       </div>
       <div className="timeline">
         {experiences.map(([time, title, text]) => (
-          <article key={time}>
+          <article key={time} data-motion-item>
             <span>{time}</span>
             <div>
               <h3>{title}</h3>
@@ -285,35 +344,35 @@ function Projects() {
 
   return (
     <>
-      <section id="projects" className="section projects-section">
+      <section id="projects" className="section projects-section" data-motion-section>
         <SectionTitle index="02" title="精选项目" />
         <div className="project-group">
-          <h3>古法编程</h3>
+          <h3 data-motion-label>古法编程</h3>
           <div className="project-grid">
             {projects.map((project) => (
-              <article className="project-card" key={project.title}>
+              <GlareHover as="article" className="project-card" key={project.title} data-motion-item>
                 <ProjectMedia project={project} onOpen={setViewer} />
                 <div className="project-info">
                   <span>{project.type}</span>
                   <h3>{project.title}</h3>
                   <p>{project.desc}</p>
                 </div>
-              </article>
+              </GlareHover>
             ))}
           </div>
         </div>
         <div className="project-group">
-          <h3>Vibe Coding</h3>
+          <h3 data-motion-label>Vibe Coding</h3>
           <div className="project-grid">
             {vibeProjects.map((project) => (
-              <article className="project-card" key={project.title}>
+              <GlareHover as="article" className="project-card" key={project.title} data-motion-item>
                 <ProjectMedia project={project} onOpen={setViewer} />
                 <div className="project-info">
                   <span>{project.type}</span>
                   <h3>{project.title}</h3>
                   <p>{project.desc}</p>
                 </div>
-              </article>
+              </GlareHover>
             ))}
           </div>
         </div>
@@ -328,15 +387,15 @@ function ProjectMedia({ project, onOpen }) {
 
   if (project.video) {
     return (
-      <div className="project-image has-video">
-        <video src={project.video} controls muted playsInline preload="metadata" />
+      <div className="project-image has-video" data-motion-media>
+        <video src={project.video} controls muted playsInline preload="none" />
       </div>
     );
   }
 
   if (!project.images) {
     return (
-      <div className="project-image" style={{ background: project.image }}>
+      <div className="project-image" style={{ background: project.image }} data-motion-media>
         <div className="mock-window">
           <span />
           <span />
@@ -358,14 +417,19 @@ function ProjectMedia({ project, onOpen }) {
   };
 
   return (
-    <div className="project-image has-carousel">
+    <div className="project-image has-carousel" data-motion-media>
       <button
         className="project-carousel-stage"
         type="button"
         onClick={() => onOpen({ title: project.title, image: activeImage, index: activeIndex })}
         aria-label={`放大查看 ${project.title} 第 ${activeIndex + 1} 张截图`}
       >
-        <img src={activeImage} alt={`${project.title} 截图 ${activeIndex + 1}`} />
+        <img
+          src={activeImage}
+          alt={`${project.title} 截图 ${activeIndex + 1}`}
+          loading="lazy"
+          decoding="async"
+        />
       </button>
       {imageCount > 1 ? (
         <>
@@ -410,7 +474,7 @@ function ImageLightbox({ viewer, onClose }) {
         <button className="image-lightbox-close" type="button" onClick={onClose} aria-label="关闭放大图">
           ×
         </button>
-        <img src={viewer.image} alt={`${viewer.title} 截图 ${viewer.index + 1} 放大图`} />
+        <img src={viewer.image} alt={`${viewer.title} 截图 ${viewer.index + 1} 放大图`} decoding="async" />
         <p>
           {viewer.title} / 截图 {viewer.index + 1}
         </p>
@@ -421,15 +485,15 @@ function ImageLightbox({ viewer, onClose }) {
 
 function Strengths() {
   return (
-    <section id="strengths" className="section strengths-section">
+    <section id="strengths" className="section strengths-section" data-motion-section>
       <SectionTitle index="03" title="个人优势" />
       <div className="strength-grid">
         {strengths.map(([title, text]) => (
-          <article className="strength-card" key={title}>
+          <GlareHover as="article" className="strength-card" key={title} data-motion-item>
             <span />
             <h3>{title}</h3>
             <p>{text}</p>
-          </article>
+          </GlareHover>
         ))}
       </div>
     </section>
@@ -437,69 +501,63 @@ function Strengths() {
 }
 
 function Hobbies() {
-  const photosPerPage = 8;
-  const pageCount = Math.ceil(hobbyPhotos.length / photosPerPage);
-  const [page, setPage] = useState(0);
-  const [viewer, setViewer] = useState(null);
-  const pagePhotos = hobbyPhotos.slice(page * photosPerPage, (page + 1) * photosPerPage);
-  const goToPage = (nextPage) => setPage((nextPage + pageCount) % pageCount);
-
   return (
-    <>
-      <section id="hobbies" className="section hobbies-section">
-        <SectionTitle index="04" title="生活爱好" subtitle="照片" />
-        <div className="hobby-gallery">
-          <div className="hobby-grid" data-count={pagePhotos.length}>
-            {pagePhotos.map((photo, index) => {
-              const photoNumber = page * photosPerPage + index + 1;
-              return (
-                <button
-                  className={`hobby-photo hobby-photo-${index + 1}`}
-                  type="button"
-                  onClick={() => setViewer({ title: "生活照片", image: photo, index: photoNumber - 1 })}
-                  aria-label={`放大查看生活照片 ${photoNumber}`}
-                  key={photo}
-                >
-                  <img src={photo} alt={`生活照片 ${photoNumber}`} loading="lazy" />
-                </button>
-              );
-            })}
-          </div>
-          <button className="hobby-page-control hobby-page-prev" type="button" onClick={() => goToPage(page - 1)} aria-label="上一页照片">
-            ‹
-          </button>
-          <button className="hobby-page-control hobby-page-next" type="button" onClick={() => goToPage(page + 1)} aria-label="下一页照片">
-            ›
-          </button>
-          <div className="hobby-page-dots" aria-label="生活照片分页">
-            {Array.from({ length: pageCount }, (_, index) => (
-              <button
-                className={index === page ? "is-active" : ""}
-                type="button"
-                onClick={() => goToPage(index)}
-                aria-label={`跳转到第 ${index + 1} 页`}
-                aria-pressed={index === page}
-                key={index}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-      {viewer ? <ImageLightbox viewer={viewer} onClose={() => setViewer(null)} /> : null}
-    </>
+    <section id="hobbies" className="section hobbies-section" data-motion-section>
+      <SectionTitle index="04" title="生活爱好" subtitle="照片" />
+      <div className="hobby-gallery" data-motion-item>
+        <DomeGallery images={hobbyPhotos} />
+      </div>
+    </section>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 6h16v12H4z" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  );
+}
+
+function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6.6 3.8 9 3.2l2.1 4.9-1.6 1.3a15.4 15.4 0 0 0 5.1 5.1l1.3-1.6 4.9 2.1-.6 2.4c-.3 1.3-1.5 2.2-2.8 2.1C10.7 18.9 5.1 13.3 4.5 6.6c-.1-1.3.8-2.5 2.1-2.8Z" />
+    </svg>
+  );
+}
+
+function GitHubIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.6 1 1.6 1 .9 1.6 2.4 1.1 2.9.9.1-.7.4-1.1.6-1.3-2.3-.3-4.6-1.1-4.6-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.6 4.9.4.3.7 1 .7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z" />
+    </svg>
   );
 }
 
 function Contact() {
   return (
-    <section id="contact" className="contact-section">
-      <p className="mono-line">AVAILABLE FOR PRODUCTIVE BUILDS</p>
-      <h2>把想法落到系统里。</h2>
+    <section id="contact" className="contact-section" data-motion-section>
+      <p className="mono-line" data-motion-label>AVAILABLE FOR PRODUCTIVE BUILDS</p>
+      <BlurText
+        text="把想法落到系统里。"
+        animateBy="letters"
+        direction="bottom"
+        delay={90}
+        trigger="hover"
+        tag="h2"
+        className="contact-blur-title"
+      />
       <div className="contact-actions">
-        <a href={`mailto:${profile.email}`}>{profile.email}</a>
-        <a href={`tel:${profile.phone}`}>{profile.phone}</a>
-        <a href={profile.github} target="_blank" rel="noreferrer">
-          GitHub
+        <a href={`mailto:${profile.email}`} aria-label="发送邮件" title={profile.email} data-motion-item>
+          <MailIcon />
+        </a>
+        <a href={`tel:${profile.phone}`} aria-label="拨打电话" title={profile.phone} data-motion-item>
+          <PhoneIcon />
+        </a>
+        <a href={profile.github} target="_blank" rel="noreferrer" aria-label="访问 GitHub" title="GitHub" data-motion-item>
+          <GitHubIcon />
         </a>
       </div>
     </section>
@@ -508,7 +566,7 @@ function Contact() {
 
 function SectionTitle({ index, title, subtitle }) {
   return (
-    <div className="section-title">
+    <div className="section-title" data-motion-title>
       <span>{index}</span>
       <div>
         <h2>{title}</h2>

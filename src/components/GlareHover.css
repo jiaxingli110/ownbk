@@ -1,0 +1,50 @@
+.glare-hover {
+  background: var(--gh-bg);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-br);
+  height: var(--gh-height);
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  width: var(--gh-width);
+}
+
+.glare-hover::before {
+  background: linear-gradient(
+    var(--gh-angle),
+    transparent 60%,
+    var(--gh-rgba) 70%,
+    transparent,
+    transparent 100%
+  );
+  background-position: -100% -100%;
+  background-repeat: no-repeat;
+  background-size: var(--gh-size) var(--gh-size);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  transition: background-position var(--gh-duration) ease;
+  z-index: 3;
+}
+
+.glare-hover:hover::before,
+.glare-hover:focus-within::before {
+  background-position: 100% 100%;
+}
+
+.glare-hover--play-once::before {
+  transition: none;
+}
+
+.glare-hover--play-once:hover::before,
+.glare-hover--play-once:focus-within::before {
+  background-position: 100% 100%;
+  transition: background-position var(--gh-duration) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glare-hover::before {
+    display: none;
+  }
+}

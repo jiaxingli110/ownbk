@@ -1,0 +1,176 @@
+.dome-gallery {
+  --dome-radius: clamp(430px, 43vw, 690px);
+  --dome-depth: calc(var(--dome-radius) * -1);
+  height: clamp(620px, 68vw, 860px);
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.dome-gallery-stage {
+  cursor: grab;
+  height: 100%;
+  overflow: hidden;
+  perspective: calc(var(--dome-radius) * 2.1);
+  perspective-origin: 50% 47%;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+
+.dome-gallery-stage:active {
+  cursor: grabbing;
+}
+
+.dome-gallery-sphere,
+.dome-gallery-tile,
+.dome-gallery-image {
+  transform-style: preserve-3d;
+}
+
+.dome-gallery-sphere {
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translateZ(var(--dome-depth)) rotateX(-7deg) rotateY(12deg);
+  width: 1px;
+  will-change: transform;
+}
+
+.dome-gallery-tile {
+  height: clamp(136px, 15vw, 205px);
+  left: 50%;
+  margin-left: clamp(-105px, -8vw, -74px);
+  margin-top: clamp(-103px, -7.5vw, -68px);
+  position: absolute;
+  top: 50%;
+  transform: rotateY(var(--tile-longitude)) rotateX(calc(var(--tile-latitude) * -1)) translateZ(var(--dome-radius));
+  width: clamp(147px, 16vw, 209px);
+}
+
+.dome-gallery-image {
+  background: #090909;
+  border: 1px solid rgba(238, 237, 218, 0.26);
+  border-radius: 8px;
+  cursor: zoom-in;
+  inset: 5px;
+  overflow: hidden;
+  position: absolute;
+  transition: border-color 500ms ease, transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dome-gallery-image:hover,
+.dome-gallery-image:focus-visible {
+  border-color: rgba(200, 255, 61, 0.86);
+  outline: none;
+  transform: translateZ(18px) scale(1.045);
+}
+
+.dome-gallery-image img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  width: 100%;
+}
+
+.dome-gallery-vignette {
+  background: radial-gradient(circle at 50% 48%, transparent 42%, rgba(0, 0, 0, 0.25) 67%, #000 96%);
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.dome-gallery-viewer {
+  align-items: center;
+  backdrop-filter: blur(16px);
+  background: rgba(0, 0, 0, 0.88);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: clamp(24px, 6vw, 84px);
+  position: fixed;
+  z-index: 100;
+}
+
+.dome-gallery-viewer img {
+  border: 1px solid rgba(238, 237, 218, 0.28);
+  border-radius: 8px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72);
+  max-height: 88vh;
+  max-width: min(92vw, 1500px);
+  object-fit: contain;
+}
+
+.dome-gallery-close {
+  align-items: center;
+  background: rgba(238, 237, 218, 0.94);
+  border: 0;
+  border-radius: 50%;
+  color: #080808;
+  cursor: pointer;
+  display: flex;
+  font-size: 28px;
+  height: 46px;
+  justify-content: center;
+  line-height: 1;
+  position: fixed;
+  right: 24px;
+  top: 24px;
+  transition: background 240ms ease, transform 240ms ease;
+  width: 46px;
+  z-index: 1;
+}
+
+.dome-gallery-close:hover,
+.dome-gallery-close:focus-visible {
+  background: #c8ff3d;
+  outline: none;
+  transform: scale(1.08);
+}
+
+.dome-gallery-lock {
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  .dome-gallery {
+    --dome-radius: clamp(300px, 86vw, 430px);
+    height: clamp(460px, 126vw, 650px);
+  }
+
+  .dome-gallery-tile {
+    height: 112px;
+    margin-left: -62px;
+    margin-top: -54px;
+    width: 124px;
+  }
+
+  .dome-gallery-viewer {
+    padding: calc(64px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .dome-gallery-viewer img {
+    max-height: 82dvh;
+    max-width: 94vw;
+  }
+
+  .dome-gallery-close {
+    min-height: 44px;
+    min-width: 44px;
+    right: 12px;
+    top: calc(12px + env(safe-area-inset-top));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dome-gallery-image,
+  .dome-gallery-close {
+    transition: none;
+  }
+
+  .dome-gallery-viewer {
+    backdrop-filter: none;
+  }
+}

@@ -1,0 +1,22 @@
+.light-rays-container {
+  height: 100vh;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  width: 100%;
+  z-index: 0;
+}
+
+.light-rays-container canvas {
+  display: block;
+  height: 100%;
+  opacity: 0.72;
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light-rays-container canvas {
+    opacity: 0.52;
+  }
+}

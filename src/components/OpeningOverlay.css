@@ -1,0 +1,63 @@
+.opening-overlay {
+  background: transparent;
+  contain: strict;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: fixed;
+  z-index: 1000;
+}
+
+.opening-curtain {
+  backface-visibility: hidden;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02), transparent 20%, transparent 80%, rgba(255, 255, 255, 0.02)),
+    #050505;
+  height: calc(50% + 1px);
+  left: 0;
+  position: absolute;
+  transform: translateZ(0);
+  will-change: transform;
+  width: 100%;
+}
+
+.opening-curtain-top {
+  top: 0;
+}
+
+.opening-curtain-bottom {
+  bottom: 0;
+}
+
+.opening-status {
+  backface-visibility: hidden;
+  color: rgba(225, 224, 204, 0.58);
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 11px;
+  left: clamp(18px, 3vw, 42px);
+  letter-spacing: 0.12em;
+  position: absolute;
+  top: clamp(18px, 3vw, 38px);
+  will-change: opacity, transform;
+  z-index: 2;
+}
+
+.opening-seam {
+  backface-visibility: hidden;
+  background: linear-gradient(90deg, transparent, #c8ff3d 18%, #efffb5 50%, #c8ff3d 82%, transparent);
+  box-shadow: 0 0 22px rgba(200, 255, 61, 0.48);
+  height: 1px;
+  left: 0;
+  position: absolute;
+  top: 50%;
+  transform-origin: center;
+  will-change: opacity, transform;
+  width: 100%;
+  z-index: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-overlay {
+    display: none;
+  }
+}

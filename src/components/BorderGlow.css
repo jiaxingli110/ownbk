@@ -1,0 +1,46 @@
+.border-glow,
+.border-glow-edge,
+.border-glow-halo {
+  border-radius: inherit;
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.border-glow {
+  --border-glow-opacity: clamp(0, var(--edge-proximity, 0), 1);
+  overflow: visible;
+  z-index: 4;
+}
+
+.border-glow-edge {
+  background: conic-gradient(
+    from var(--cursor-angle, 0deg),
+    transparent 0deg,
+    transparent 132deg,
+    rgba(238, 237, 218, 0.92) 168deg,
+    rgba(200, 255, 61, 0.98) 180deg,
+    rgba(238, 237, 218, 0.92) 192deg,
+    transparent 228deg,
+    transparent 360deg
+  );
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: var(--border-glow-opacity);
+  padding: 1px;
+  transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.border-glow-halo {
+  border: 1px solid rgba(200, 255, 61, 0.72);
+  filter: blur(9px);
+  opacity: calc(var(--border-glow-opacity) * 0.5);
+  transform: scale(1.006);
+  transition: opacity 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .border-glow {
+    display: none;
+  }
+}

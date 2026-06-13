@@ -6,4 +6,11 @@ server.err.log
 resume-extracted.txt
 script.js
 styles.css
-src/components/
+.netlify/
+.playwright-cli/
+.superpowers/
+output/
+infra-screenshots/
+*.log
+deploy-*.zip
+capture-infra-screenshots.cjs
