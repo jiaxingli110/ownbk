@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import BlurText from "./components/BlurText";
 import GlareHover from "./components/GlareHover";
@@ -185,20 +185,64 @@ function Header() {
 }
 
 function Hero() {
+  const videoRef = useRef(null);
+  const isMobile = window.matchMedia("(max-width: 620px)").matches;
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [heroTitleInteractive, setHeroTitleInteractive] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return undefined;
+
+    video.muted = true;
+    video.setAttribute("webkit-playsinline", "true");
+    video.setAttribute("x5-playsinline", "true");
+
+    const playVideo = () => {
+      if (document.hidden) return;
+      video.play().catch(() => {});
+    };
+    const resumeVideo = () => {
+      if (!document.hidden) playVideo();
+    };
+
+    playVideo();
+    document.addEventListener("WeixinJSBridgeReady", playVideo);
+    document.addEventListener("touchstart", playVideo, { passive: true, once: true });
+    document.addEventListener("visibilitychange", resumeVideo);
+    window.addEventListener("pageshow", playVideo);
+
+    return () => {
+      document.removeEventListener("WeixinJSBridgeReady", playVideo);
+      document.removeEventListener("touchstart", playVideo);
+      document.removeEventListener("visibilitychange", resumeVideo);
+      window.removeEventListener("pageshow", playVideo);
+    };
+  }, []);
+
   return (
     <section id="home" className="hero-section">
       <div className="hero-frame">
-        <video className="hero-video" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
-          <source
-            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_170732_8a9ccda6-5cff-4628-b164-059c500a2b41.mp4"
-            type="video/mp4"
-          />
-          <source src="/assets/hero-code-bg.mp4" type="video/mp4" />
-        </video>
+        <picture className="hero-motion-fallback" aria-hidden="true">
+          <source media="(max-width: 620px)" srcSet="/assets/hero-scene-mobile-v2.gif" />
+          <img src="/assets/hero-scene-desktop-v2.jpg" alt="" />
+        </picture>
+        <video
+          className={`hero-video${isVideoPlaying ? " is-playing" : ""}`}
+          ref={videoRef}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          poster={isMobile ? "/assets/hero-scene-mobile-v2.jpg" : "/assets/hero-scene-desktop-v2.jpg"}
+          onPlaying={() => setIsVideoPlaying(true)}
+          onPause={() => setIsVideoPlaying(false)}
+          aria-hidden="true"
+          src={isMobile ? "/assets/hero-scene-mobile-v2.mp4" : "/assets/hero-scene-desktop-v2.mp4"}
+        />
         <div className="noise-overlay" aria-hidden="true" />
         <div className="hero-shade" aria-hidden="true" />
         <div className="hero-content">
